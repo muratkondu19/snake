@@ -153,6 +153,57 @@
     padding:7px 12px; background:transparent; color:var(--dim); }
   .seg button.on{ background:rgba(0,245,160,.18); color:var(--accent); }
 
+  /* ---------------- Çok oyunculu ---------------- */
+  #scoreboard{ position:absolute; right:18px; top:16px; width:216px; background:var(--panel);
+    border:1px solid var(--line); border-radius:12px; padding:9px 11px; backdrop-filter:blur(14px); }
+  #scoreboard h4{ font-size:9px; letter-spacing:2px; color:var(--dim); font-weight:700; margin-bottom:7px;
+    display:flex; justify-content:space-between; }
+  .sb-row{ display:flex; align-items:center; gap:7px; font-size:12px; padding:3px 0; }
+  .sb-row .dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .sb-row .nm{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sb-row .kd{ font-size:10px; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .sb-row .sc{ font-weight:700; font-variant-numeric:tabular-nums; min-width:38px; text-align:right; }
+  .sb-row.me{ background:rgba(255,255,255,.07); border-radius:6px; margin:0 -4px; padding:3px 4px; }
+  .sb-row.out{ opacity:.4; }
+
+  #killfeed{ position:absolute; right:18px; top:200px; width:250px; display:flex;
+    flex-direction:column; align-items:flex-end; gap:4px; }
+  .kf{ background:rgba(10,14,39,.62); border:1px solid var(--line); border-radius:8px;
+    padding:4px 9px; font-size:11.5px; max-width:100%; animation:kfin .25s ease; }
+  @keyframes kfin{ from{opacity:0; transform:translateX(14px)} to{opacity:1; transform:none} }
+
+  #nameplates{ position:absolute; inset:0; overflow:hidden; }
+  .plate{ position:absolute; transform:translate(-50%,-100%); text-align:center; white-space:nowrap;
+    font-size:11px; font-weight:700; text-shadow:0 2px 6px #000; pointer-events:none; }
+  .plate .len{ display:block; font-size:9px; font-weight:600; color:var(--dim); }
+
+  #respawnBox{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; }
+  #respawnBox .rt{ font-size:15px; color:var(--dim); letter-spacing:2px; }
+  #respawnBox .rc{ font-size:76px; font-weight:900; color:var(--danger); line-height:1;
+    text-shadow:0 0 40px rgba(255,59,107,.6); font-variant-numeric:tabular-nums; }
+
+  #chatWrap{ position:absolute; left:18px; bottom:150px; width:330px; pointer-events:none; }
+  #chatLog{ display:flex; flex-direction:column; gap:3px; margin-bottom:6px; }
+  .cm{ font-size:12px; background:rgba(10,14,39,.55); border-radius:7px; padding:3px 8px; align-self:flex-start; }
+  #chatInput{ pointer-events:auto; width:100%; font-family:inherit; font-size:13px; color:var(--text);
+    background:rgba(10,14,39,.85); border:1px solid var(--accent); border-radius:8px; padding:8px 10px; outline:none; }
+
+  #netPing{ position:absolute; right:18px; bottom:200px; font-size:10px; color:var(--dim);
+    letter-spacing:1px; font-variant-numeric:tabular-nums; }
+
+  /* lobi */
+  #netPanel{ display:flex; flex-direction:column; gap:10px; width:min(92vw,340px); }
+  #netPanel input{ font-family:inherit; font-size:14px; color:var(--text); text-align:center;
+    background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:10px;
+    padding:12px 14px; outline:none; pointer-events:auto; }
+  #netPanel input:focus{ border-color:var(--accent); }
+  #netStatus{ font-size:12px; color:var(--dim); min-height:18px; }
+  #netStatus.err{ color:var(--danger); }
+  .mode-pick{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .btn.alt{ background:linear-gradient(135deg,#9b7bff,#00d9f5); color:#0a0a1f;
+    box-shadow:0 12px 34px -12px rgba(155,123,255,.7), inset 0 1px 0 rgba(255,255,255,.35); }
+
   #pauseTag{ position:fixed; inset:0; z-index:5; display:flex; align-items:center; justify-content:center;
     font-size:32px; font-weight:900; letter-spacing:8px; background:rgba(5,7,20,.5); backdrop-filter:blur(5px); }
 
@@ -199,6 +250,26 @@
       <div class="dist" id="foodDist">0.0</div>
     </div>
 
+    <div id="nameplates"></div>
+
+    <div id="scoreboard" class="hidden">
+      <h4><span>OYUNCULAR</span><span id="sbCount">0</span></h4>
+      <div id="sbList"></div>
+    </div>
+    <div id="killfeed"></div>
+    <div id="netPing" class="hidden"></div>
+
+    <div id="respawnBox" class="hidden">
+      <div class="rt" id="respawnReason">ÖLDÜN</div>
+      <div class="rc" id="respawnCount">3</div>
+      <div class="rt">SANİYE SONRA DOĞUYORSUN</div>
+    </div>
+
+    <div id="chatWrap" class="hidden">
+      <div id="chatLog"></div>
+      <input id="chatInput" class="hidden" maxlength="120" placeholder="Mesaj yaz, Enter ile gönder…">
+    </div>
+
     <div id="toast"></div>
     <canvas id="minimap" width="344" height="344"></canvas>
     <div class="speedbar"><i id="speedFill"></i></div>
@@ -238,7 +309,19 @@
       <b>C</b><span>1. şahıs ↔ 3. şahıs</span>
       <b>Space / Esc</b><span>Duraklat / Ayarlar</span>
     </div>
-    <button class="btn" id="startBtn">Oyuna Başla</button>
+    <div class="mode-pick" id="modePick">
+      <button class="btn" id="startBtn">Tek Kişilik</button>
+      <button class="btn alt" id="netBtn">Ağ Oyunu</button>
+    </div>
+
+    <div id="netPanel" class="hidden">
+      <input id="netName" maxlength="14" placeholder="Takma adın">
+      <input id="netHost" placeholder="sunucu adresi (ör. 192.168.1.20:8080)">
+      <button class="btn" id="netConnect">Bağlan</button>
+      <div id="netStatus">Sunucuyu çalıştıran kişi: <b>node server.js</b></div>
+      <button class="btn ghost" id="netBack">Geri</button>
+    </div>
+
     <button class="btn ghost" id="settingsBtn2">Ayarlar</button>
   </div>
 
@@ -259,7 +342,7 @@
       <div class="row"><label>Görüş açısı (FOV)<span class="desc">Dar açı mide bulantısını azaltır.</span></label>
         <div class="ctl"><input type="range" id="sFov" min="65" max="105" step="1"><span class="num" id="sFovN">80</span></div></div>
 
-      <div class="row"><label>Dönüş hızı<span class="desc">Direksiyonun tepki hızı.</span></label>
+      <div class="row"><label>Dönüş hızı<span class="desc">Direksiyonun tepki hızı. Ağ oyununda sunucu belirler.</span></label>
         <div class="ctl"><input type="range" id="sTurn" min="1.4" max="4.2" step="0.1"><span class="num" id="sTurnN">2.6</span></div></div>
 
       <div class="row"><label>Yürüyüş sallanması<span class="desc">Hareket hastalığı yaşıyorsan kapat.</span></label>
@@ -710,17 +793,29 @@ class Snake {
     const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
     this.pos.x += fx*sp*dt;
     this.pos.z += fz*sp*dt;
-    // izi eşit aralıklarla örnekle
+    this.sampleTrail();
+  }
+  /* izi eşit aralıklarla örnekle (hem yerel hareket hem ağdan gelen konum için) */
+  sampleTrail(){
     let ax = this.lastX, az = this.lastZ;
     let d = Math.hypot(this.pos.x-ax, this.pos.z-az);
     let guard = 0;
-    while(d >= TRAIL_STEP && guard++ < 200){
+    while(d >= TRAIL_STEP && guard++ < 400){
       const t = TRAIL_STEP/d;
       ax += (this.pos.x-ax)*t; az += (this.pos.z-az)*t;
       this.push(ax, az);
       d = Math.hypot(this.pos.x-ax, this.pos.z-az);
     }
     this.lastX = ax; this.lastZ = az;
+  }
+  /* uzak oyuncu: sunucudan gelen hedefe yumuşak yaklaş, gövde kendiliğinden izler */
+  moveTo(tx, tz, tyaw, dt){
+    const dx = tx-this.pos.x, dz = tz-this.pos.z;
+    if(Math.hypot(dx,dz) > 5){ this.yaw = tyaw; this.teleport(tx,tz); return; }  // portal / yeniden doğuş
+    const k = 1 - Math.pow(0.00002, dt);
+    this.pos.x += dx*k; this.pos.z += dz*k;
+    this.yaw += wrapPi(tyaw - this.yaw)*k;
+    this.sampleTrail();
   }
   render(now, dangerIdx, ghost){
     const cnt = this.segCount();
@@ -799,23 +894,32 @@ class Pickup {
     );
     this.mesh.position.set(x, 0.55, z);
     this.mesh.castShadow = true;
-    this.light = new THREE.PointLight(def.color, 2.2, 7);
-    this.mesh.add(this.light);
     scene.add(this.mesh);
+    // Çok oyunculuda ölen yılanlar sahaya onlarca yem bırakıyor. Her birine ışık +
+    // dev bir ışın sütunu verirsek arena kızarıyor ve GPU'da ışık limiti zorlanıyor:
+    // ışığı ve uzun ışını sadece güçlendirmelere/altına ver, sıradan yeme kısa ve soluk.
+    const plain = (type === 'food');
+    if(!plain){
+      this.light = new THREE.PointLight(def.color, 2.2, 7);
+      this.mesh.add(this.light);
+    }
+    const bh = plain ? 3.2 : 10;
+    this.beamOpacity = plain ? 0.06 : 0.13;
     this.beam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.07, 0.2, 10, 10, 1, true),
-      new THREE.MeshBasicMaterial({ color:def.color, transparent:true, opacity:0.13,
+      new THREE.CylinderGeometry(plain ? 0.05 : 0.07, plain ? 0.13 : 0.2, bh, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color:def.color, transparent:true, opacity:this.beamOpacity,
         side:THREE.DoubleSide, depthWrite:false })
     );
-    this.beam.position.set(x, 5, z);
+    this.beam.position.set(x, bh/2, z);
     scene.add(this.beam);
   }
   anim(now){
     this.mesh.rotation.y += 0.03; this.mesh.rotation.x += 0.016;
     this.mesh.position.y = 0.55 + Math.sin(now*0.003 + this.x)*0.11;
     const pulse = this.ttl ? clamp(this.ttl/2, 0.25, 1) : 1;
+    /* ışın parlaklığı tipine göre */
     this.mesh.scale.setScalar((1 + Math.sin(now*0.007)*0.12) * (this.ttl && this.ttl<3 ? 0.6+0.4*Math.sin(now*0.02) : 1));
-    this.beam.material.opacity = 0.13*pulse;
+    this.beam.material.opacity = this.beamOpacity*pulse;
     this.beam.rotation.y += 0.006;
   }
   remove(){ scene.remove(this.mesh, this.beam); this.mesh.geometry===pickGeo.food||this.mesh.geometry===pickGeo.other||this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.beam.geometry.dispose(); this.beam.material.dispose(); }
@@ -1022,6 +1126,13 @@ function resetGame(){
 }
 
 function startGame(){
+  if(mode === 'net') netDisconnect('Tek kişiliğe geçildi');
+  mode = 'solo';
+  $('scoreboard').classList.add('hidden');
+  $('netPing').classList.add('hidden');
+  $('chatWrap').classList.add('hidden');
+  $('respawnBox').classList.add('hidden');
+  $('level').classList.remove('hidden');
   Sfx.init(); Sfx.resume(); Sfx.ambient(true);
   resetGame();
   running = true;
@@ -1259,7 +1370,7 @@ function updateCamera(dt, now){
    9 · HUD
    ===================================================================== */
 const mm = $('minimap'), mctx = mm.getContext('2d');
-const MM_WORLD = ARENA0 + 4;
+let MM_WORLD = ARENA0 + 4;
 
 function w2m(v){ return (v/MM_WORLD + 0.5) * mm.width; }
 
@@ -1309,6 +1420,20 @@ function drawMinimap(){
     mctx.beginPath(); mctx.arc(w2m(rival.pos.x), w2m(rival.pos.z), 6, 0, 7); mctx.fill();
   }
 
+  // ağdaki diğer oyuncular
+  Net.remotes.forEach(r=>{
+    if(!r.alive) return;
+    mctx.strokeStyle = r.css; mctx.lineWidth = 4; mctx.lineJoin='round'; mctx.beginPath();
+    const c = r.snake.segCount();
+    for(let i=0;i<c;i+=4){
+      const q = r.snake.segAt(i);
+      i===0 ? mctx.moveTo(w2m(q.x), w2m(q.z)) : mctx.lineTo(w2m(q.x), w2m(q.z));
+    }
+    mctx.stroke();
+    mctx.fillStyle = r.css;
+    mctx.beginPath(); mctx.arc(w2m(r.snake.pos.x), w2m(r.snake.pos.z), 6, 0, 7); mctx.fill();
+  });
+
   // oyuncu gövdesi
   mctx.strokeStyle = ghostT>0 ? 'rgba(155,123,255,0.9)' : 'rgba(0,245,160,0.9)';
   mctx.lineWidth = 5; mctx.lineJoin = 'round'; mctx.beginPath();
@@ -1334,9 +1459,10 @@ function drawMinimap(){
 }
 
 function updateHud(dt, now){
-  // pusula
-  if(food){
-    const dx = food.x - player.pos.x, dz = food.z - player.pos.z;
+  // pusula — en yakın yem/altın (tek kişilik ve ağ modunda aynı çalışır)
+  const tgt = nearestTarget();
+  if(tgt){
+    const dx = tgt.x - player.pos.x, dz = tgt.z - player.pos.z;
     $('foodDist').textContent = Math.hypot(dx,dz).toFixed(1);
     const rel = wrapPi(Math.atan2(-dx,-dz) - (player.yaw + lookYaw));
     $('foodArrow').style.transform = 'rotate(' + (-rel) + 'rad)';
@@ -1368,6 +1494,13 @@ function updateHud(dt, now){
   $('ghostTint').style.opacity = ghostT > 0 ? clamp(ghostT/PICKUPS.ghost.dur, 0.25, 1)*0.8 : 0;
   if(eatPulse > 0){ eatPulse = Math.max(0, eatPulse - dt*2.4); $('eatFlash').style.opacity = eatPulse*0.85; }
 
+  if(mode === 'net'){
+    updateNameplates();
+    $('netPing').textContent = 'PING ' + Net.ping + ' ms';
+    if(dead && Net.respawnAt)
+      $('respawnCount').textContent = Math.max(0, Math.ceil((Net.respawnAt - performance.now())/1000));
+  }
+
   const sp = player.boost ? 1 : 0.35;
   $('speedFill').style.width = Math.round(sp*100) + '%';
   drawMinimap();
@@ -1383,8 +1516,11 @@ function frame(now){
   last = now;
   if(!isFinite(dt) || dt <= 0) dt = 1/60;
 
-  const active = running && !paused && !dead && !settingsOpen;
-  if(active) update(dt * timeScale, now);
+  if(mode === 'net'){
+    if(running && !paused && !settingsOpen) updateNet(dt, now);
+  } else if(running && !paused && !dead && !settingsOpen){
+    update(dt * timeScale, now);
+  }
 
   // parçacıklar
   for(let i=particles.length-1;i>=0;i--){
@@ -1408,6 +1544,11 @@ function frame(now){
   }
   player.render(now, dangerIdx, ghostT > 0);
   if(rival && rival.alive) rival.render(now, -1, false);
+  Net.remotes.forEach(r=>{
+    r.snake.mesh.visible = r.alive;
+    r.snake.head.visible = r.alive;
+    if(r.alive) r.snake.render(now, -1, r.ghost);
+  });
 
   updateCamera(dt, now);
   updateHud(dt, now);
@@ -1447,6 +1588,8 @@ function frame(now){
    ===================================================================== */
 const keys = {};
 addEventListener('keydown', e=>{
+  const ae = document.activeElement;
+  if(chatOpen || (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) return;   // yazarken yılan sürülmesin
   const k = e.key.toLowerCase();
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','w','a','s','d'].includes(k)) e.preventDefault();
   if(keys[k]) return;
@@ -1454,15 +1597,21 @@ addEventListener('keydown', e=>{
   if(k==='a'||k==='arrowleft') steerKey = -1;
   else if(k==='d'||k==='arrowright') steerKey = 1;
   else if(k==='w'||k==='arrowup') boostHeld = true;
-  else if(k===' '){ if(running && !dead) togglePause(); }
+  else if(k===' '){
+    if(mode === 'net') toast('AĞ OYUNUNDA DURAKLATMA YOK', '', 'var(--dim)');
+    else if(running && !dead) togglePause();
+  }
+  else if(k==='t'){ if(mode === 'net') { e.preventDefault(); openChat(); } }
   else if(k==='c') firstPerson = !firstPerson;
   else if(k==='m'){ settings.muted = !settings.muted; Sfx.setVolume(); saveSettings(); syncSettingsUI(); toast(settings.muted?'SES KAPALI':'SES AÇIK','', 'var(--dim)'); }
-  else if(k==='r') startGame();
+  else if(k==='r'){ if(mode === 'solo') startGame(); }
   else if(k==='escape') toggleSettings();
   else if(k==='enter' && !running) startGame();
 }, { passive:false });
 
 addEventListener('keyup', e=>{
+  const ae = document.activeElement;
+  if(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
   const k = e.key.toLowerCase();
   keys[k] = false;
   if(k==='a'||k==='arrowleft'){ if(steerKey<0) steerKey = keys['d']||keys['arrowright'] ? 1 : 0; }
@@ -1479,7 +1628,8 @@ function togglePause(){
 
 /* fare */
 canvas.addEventListener('click', ()=>{
-  if(running && !paused && !dead && !settingsOpen && canvas.requestPointerLock) canvas.requestPointerLock();
+  if(running && !paused && !dead && !settingsOpen && !chatOpen && canvas.requestPointerLock)
+    canvas.requestPointerLock();
 });
 addEventListener('mousemove', e=>{
   if(document.pointerLockElement !== canvas) return;
@@ -1554,6 +1704,385 @@ $('gearBtn').addEventListener('click', ()=> toggleSettings());
 $('settingsBtn2').addEventListener('click', ()=> toggleSettings(true));
 syncSettingsUI();
 
+
+/* =====================================================================
+   12b · Çok oyunculu (LAN)
+   Sunucu otoriterdir: hareketi, çarpışmayı, yemleri ve puanı o hesaplar.
+   İstemci yalnızca girdi yollar, kendi yılanını tahminle sürer ve
+   sunucudan gelen konuma yumuşakça düzeltir.
+   ===================================================================== */
+let mode = 'solo';
+
+const Net = {
+  sock:null, id:null, cfg:null, colors:null, me:null,
+  remotes:new Map(),      // id -> { snake, tx,tz,tyaw, alive, ghost, name, css, score, kills, deaths, plate }
+  netPickups:new Map(),   // sunucu eşya id -> Pickup
+  sendAcc:0, pingAt:0, ping:0, respawnAt:0
+};
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const safeColor = c => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#8b92b7';
+
+function netStatus(msg, err){
+  const el = $('netStatus');
+  el.innerHTML = esc(msg);
+  el.classList.toggle('err', !!err);
+}
+function netSend(o){
+  if(Net.sock && Net.sock.readyState === 1) Net.sock.send(JSON.stringify(o));
+}
+function defaultHost(){
+  return (location.protocol === 'http:' || location.protocol === 'https:') ? location.host : '';
+}
+
+function netConnect(){
+  const name = $('netName').value.trim().slice(0,14) || 'Oyuncu';
+  const host = $('netHost').value.trim() || defaultHost();
+  if(!host){ netStatus('Sunucu adresini yaz (ör. 192.168.1.20:8080)', true); return; }
+  try{ localStorage.setItem('snake_fps_net', JSON.stringify({ name, host })); }catch(e){}
+  netStatus('Bağlanılıyor…');
+  let sock;
+  try{ sock = new WebSocket('ws://' + host + '/ws'); }
+  catch(e){ netStatus('Geçersiz adres', true); return; }
+  Net.sock = sock;
+  sock.onopen = ()=>{ netStatus('Bağlandı, katılınıyor…'); netSend({ t:'join', name }); };
+  sock.onmessage = e => { try{ netHandle(JSON.parse(e.data)); }catch(err){ console.warn('paket', err); } };
+  sock.onerror = ()=> netStatus('Bağlanılamadı — sunucu açık mı, aynı ağda mısın?', true);
+  sock.onclose = ()=>{
+    if(mode === 'net') netDisconnect('Bağlantı koptu');
+    else netStatus('Bağlantı kapandı', true);
+  };
+}
+
+function netDisconnect(reason){
+  const wasNet = mode === 'net';
+  if(Net.sock){ try{ Net.sock.onclose = null; Net.sock.onerror = null; Net.sock.close(); }catch(e){} }
+  Net.sock = null; Net.id = null; Net.me = null;
+  Net.remotes.forEach(r => { r.snake.dispose(); r.plate.remove(); });
+  Net.remotes.clear();
+  Net.netPickups.forEach(pk => pk.remove());
+  Net.netPickups.clear();
+  pickups = []; food = null;
+  if(wasNet){
+    mode = 'solo'; running = false; dead = false; paused = false;
+    ['scoreboard','netPing','chatWrap','respawnBox'].forEach(i => $(i).classList.add('hidden'));
+    $('level').classList.remove('hidden');
+    $('startScreen').classList.remove('off');
+    $('modePick').classList.add('hidden');
+    $('netPanel').classList.remove('hidden');
+    netStatus(reason || 'Bağlantı kapandı', true);
+    Sfx.ambient(false); Sfx.boost(false);
+  }
+}
+
+function netHandle(m){
+  if(m.t === 'hello'){
+    Net.id = m.id; Net.cfg = m.cfg; Net.colors = m.colors;
+    mode = 'net';
+    // arenayı sunucunun tarifine göre kur
+    arena = m.cfg.arena; arenaTarget = arena; portalsOn = true;
+    MM_WORLD = arena + 4;
+    layoutArena();
+    setPillars(m.pillars);
+    if(rival){ rival.dispose(); rival = null; }
+    pickups.forEach(pk => pk.remove()); pickups = []; food = null;
+    particles.forEach(pt => { scene.remove(pt); pt.material.dispose(); }); particles.length = 0;
+    player.speed = m.cfg.speed; player.turnRate = m.cfg.turnRate; player.len = m.cfg.startLen;
+    score = 0; combo = 1; comboT = 0; ghostT = 0; slowT = 0; timeScale = 1;
+    running = true; dead = false; paused = false; shakeAmt = 0;
+    $('startScreen').classList.add('off');
+    $('gameOverScreen').classList.add('off');
+    $('pauseTag').classList.add('hidden');
+    ['scoreboard','netPing','chatWrap'].forEach(i => $(i).classList.remove('hidden'));
+    $('level').classList.add('hidden');
+    Sfx.init(); Sfx.resume(); Sfx.ambient(true);
+    netStatus('Bağlandı');
+  }
+
+  else if(m.t === 'spawn'){
+    player.yaw = m.yaw; player.len = m.len;
+    player.teleport(m.x, m.z);
+    dead = false; deathT = 0; shakeAmt = 0; lookYaw = 0; lookPitch = 0;
+    Net.respawnAt = 0;
+    $('respawnBox').classList.add('hidden');
+  }
+
+  else if(m.t === 'tp'){ player.yaw = m.yaw; player.teleport(m.x, m.z); Sfx.portal(); }
+
+  else if(m.t === 'died'){
+    if(dead) return;
+    dead = true; deathT = 0; shakeAmt = 1;
+    deathPos.set(player.pos.x, 0.5, player.pos.z);
+    Net.respawnAt = performance.now() + m.respawn*1000;
+    Sfx.die(); Sfx.boost(false);
+    for(let i=0;i<player.segCount(); i+=2){ const q = player.segAt(i); burst(q.x, q.z, 0xff3b6b, 2, 4); }
+    const f = $('flash');
+    f.style.transition = 'opacity .1s ease'; f.style.opacity = '1';
+    setTimeout(()=>{ f.style.transition = 'opacity 1s ease'; f.style.opacity = '0'; }, 130);
+    $('respawnReason').textContent = String(m.reason || '').toUpperCase();
+    $('respawnBox').classList.remove('hidden');
+  }
+
+  else if(m.t === 'got'){
+    eatPulse = 1;
+    if(m.type === 'food'){ combo = m.combo; comboT = COMBO_WIN; Sfx.eat(m.combo); }
+    else if(m.type === 'gold'){ combo = m.combo; comboT = COMBO_WIN; Sfx.gold(); toast('ALTIN YEM','×3 PUAN','var(--gold)'); }
+    else if(m.type === 'ghost'){ ghostT = 6; Sfx.power(); toast('HAYALET','GÖVDEDEN GEÇ','var(--violet)'); }
+    else if(m.type === 'slow'){ slowT = 5; Sfx.power(); toast('AĞIR ÇEKİM','KONTROL KOLAY','var(--accent-2)'); }
+    else if(m.type === 'shrink'){ Sfx.shrink(); toast('KISALDIN','','var(--accent)'); }
+  }
+
+  else if(m.t === 'ev') netEvent(m);
+  else if(m.t === 'pong') Net.ping = Math.round(performance.now() - m.c);
+  else if(m.t === 's') netSnapshot(m);
+}
+
+function makePlate(name, css){
+  const el = document.createElement('div');
+  el.className = 'plate';
+  el.style.color = safeColor(css);
+  const a = document.createElement('span'); a.textContent = name;
+  const b = document.createElement('span'); b.className = 'len';
+  el.append(a, b);
+  $('nameplates').appendChild(el);
+  return el;
+}
+
+function netSnapshot(m){
+  const seen = new Set();
+  for(const e of m.p){
+    const id = e[0], x = e[1], z = e[2], yaw = e[3], len = e[4], alive = !!e[5];
+    const sc = e[6], ghost = !!e[8], name = e[9], css = safeColor(e[10]), kills = e[11], deaths = e[12];
+    seen.add(id);
+
+    if(id === Net.id){
+      score = sc; player.len = len;
+      $('score').querySelector('.val').textContent = score;
+      $('len').querySelector('.val').textContent = len.toFixed(1);
+      if(!dead && alive){
+        // sunucuya doğru yumuşak düzeltme (büyük sapmada sert ışınla)
+        const dx = x - player.pos.x, dz = z - player.pos.z;
+        if(Math.hypot(dx, dz) > 4){ player.yaw = yaw; player.teleport(x, z); }
+        else {
+          player.pos.x += dx*0.2; player.pos.z += dz*0.2;
+          player.yaw += wrapPi(yaw - player.yaw)*0.15;
+        }
+      }
+      Net.me = { name, css, score:sc, kills, deaths, alive };
+      continue;
+    }
+
+    let r = Net.remotes.get(id);
+    if(!r){
+      const c = Net.colors[(id-1) % Net.colors.length];
+      const sn = new Snake({ colorA:c.a, colorB:c.b, headColor:c.head,
+                             speed:Net.cfg.speed, turnRate:Net.cfg.turnRate });
+      sn.len = len; sn.spawn(x, z, yaw);
+      r = { snake:sn, plate:makePlate(name, css) };
+      Net.remotes.set(id, r);
+    }
+    r.tx = x; r.tz = z; r.tyaw = yaw; r.alive = alive; r.ghost = ghost;
+    r.name = name; r.css = css; r.score = sc; r.kills = kills; r.deaths = deaths;
+    r.snake.len = len;
+  }
+
+  Net.remotes.forEach((r, id) => {
+    if(!seen.has(id)){ r.snake.dispose(); r.plate.remove(); Net.remotes.delete(id); }
+  });
+
+  // toplanabilirler
+  const ids = new Set();
+  for(const u of m.u){
+    const pid = u[0];
+    ids.add(pid);
+    if(!Net.netPickups.has(pid)){
+      const pk = new Pickup(u[1], u[2], u[3], 0);
+      Net.netPickups.set(pid, pk);
+      pickups.push(pk);
+    }
+  }
+  Net.netPickups.forEach((pk, pid) => {
+    if(!ids.has(pid)){
+      pk.remove();
+      Net.netPickups.delete(pid);
+      const i = pickups.indexOf(pk); if(i >= 0) pickups.splice(i, 1);
+    }
+  });
+
+  updateScoreboard();
+}
+
+let sbHash = '';
+function updateScoreboard(){
+  const rows = [];
+  if(Net.me) rows.push({ me:true, name:Net.me.name, css:Net.me.css, score:Net.me.score,
+                         kills:Net.me.kills, deaths:Net.me.deaths, alive:Net.me.alive });
+  Net.remotes.forEach(r => rows.push({ me:false, name:r.name, css:r.css, score:r.score,
+                                       kills:r.kills, deaths:r.deaths, alive:r.alive }));
+  rows.sort((a,b) => b.score - a.score);
+  const hash = rows.map(r => r.name + r.score + r.kills + r.deaths + (r.alive?1:0)).join('|');
+  if(hash === sbHash) return;          // değişmediyse DOM'a dokunma
+  sbHash = hash;
+  $('sbCount').textContent = rows.length;
+  $('sbList').innerHTML = rows.map(r =>
+    '<div class="sb-row' + (r.me ? ' me' : '') + (r.alive ? '' : ' out') + '">' +
+    '<span class="dot" style="background:' + r.css + '"></span>' +
+    '<span class="nm">' + esc(r.name) + '</span>' +
+    '<span class="kd">' + r.kills + '/' + r.deaths + '</span>' +
+    '<span class="sc">' + r.score + '</span></div>').join('');
+}
+
+function feed(html){
+  const box = $('killfeed');
+  const d = document.createElement('div');
+  d.className = 'kf'; d.innerHTML = html;
+  box.appendChild(d);
+  while(box.children.length > 5) box.removeChild(box.firstChild);
+  setTimeout(()=>{ d.style.transition = 'opacity .5s'; d.style.opacity = '0'; setTimeout(()=> d.remove(), 600); }, 6000);
+}
+
+function netEvent(m){
+  const ac = safeColor(m.ac), bc = safeColor(m.bc), c = safeColor(m.c);
+  if(m.kind === 'kill'){
+    feed('<b style="color:' + ac + '">' + esc(m.a) + '</b> ⚔ <b style="color:' + bc + '">' + esc(m.b) + '</b>');
+    if(Net.me && m.a === Net.me.name) toast('AVLADIN', '+100', 'var(--accent)');
+  }
+  else if(m.kind === 'death')
+    feed('<b style="color:' + bc + '">' + esc(m.b) + '</b> <span style="color:var(--dim)">' + esc(m.reason) + '</span>');
+  else if(m.kind === 'join')
+    feed('<b style="color:' + c + '">' + esc(m.name) + '</b> <span style="color:var(--dim)">katıldı</span>');
+  else if(m.kind === 'leave')
+    feed('<span style="color:var(--dim)">' + esc(m.name) + ' ayrıldı</span>');
+  else if(m.kind === 'chat'){
+    const log = $('chatLog');
+    const d = document.createElement('div');
+    d.className = 'cm';
+    d.innerHTML = '<b style="color:' + c + '">' + esc(m.name) + ':</b> ' + esc(m.text);
+    log.appendChild(d);
+    while(log.children.length > 5) log.removeChild(log.firstChild);
+    setTimeout(()=>{ d.style.transition = 'opacity .6s'; d.style.opacity = '0'; setTimeout(()=> d.remove(), 700); }, 14000);
+  }
+}
+
+/* --- her karede: girdi gönder, kendini tahminle sür, ötekileri yumuşat --- */
+function updateNet(dt, now){
+  const steer = clamp(steerKey + mouseSteer, -1, 1);
+  Net.sendAcc += dt;
+  if(Net.sendAcc >= 1/30){
+    Net.sendAcc = 0;
+    netSend({ t:'i', s:+steer.toFixed(3), b: boostHeld ? 1 : 0 });
+  }
+  mouseSteer *= Math.pow(0.001, dt);
+
+  player.boost = boostHeld && !dead;
+  if(Net.cfg){
+    // sunucu ağır çekimde hızı 0.6'ya düşürüyor — tahmin birebir aynısını yapmalı,
+    // yoksa oyuncu sürekli geri çekiliyormuş gibi görünür
+    player.speed = Net.cfg.speed * (slowT > 0 ? 0.6 : 1);
+    player.turnRate = Net.cfg.turnRate;
+  }
+  Sfx.boost(boostHeld && !dead);
+
+  if(!dead) player.update(dt, steer);
+  Net.remotes.forEach(r => r.snake.moveTo(r.tx, r.tz, r.tyaw, dt));
+
+  if(ghostT > 0) ghostT -= dt;
+  if(slowT  > 0) slowT  -= dt;
+  if(comboT > 0){ comboT -= dt; if(comboT <= 0) combo = 1; }
+
+  if(now - Net.pingAt > 2000){ Net.pingAt = now; netSend({ t:'ping', c: performance.now() }); }
+
+  // tehlike uyarısı yalnızca görsel — ölüm kararı sunucuda
+  if(!dead){
+    const h = arena/2;
+    const self = nearSnake(player, player.pos.x, player.pos.z, selfSkip(player));
+    let nearest = Math.min(ghostT > 0 ? 1e9 : self.d,
+                           h - Math.max(Math.abs(player.pos.x), Math.abs(player.pos.z)) + 0.3);
+    for(const q of pillars) nearest = Math.min(nearest, Math.hypot(q.x-player.pos.x, q.z-player.pos.z) - q.r);
+    if(ghostT <= 0) Net.remotes.forEach(r => {
+      if(r.alive) nearest = Math.min(nearest, nearSnake(r.snake, player.pos.x, player.pos.z, 0).d);
+    });
+    warnLevel = clamp(1 - (nearest - 0.6)/1.7, 0, 1);
+    Sfx.alarm(warnLevel > 0.15 ? warnLevel : 0, now/1000);
+  } else warnLevel = 0;
+}
+
+/* --- isim etiketleri --- */
+const _pv = new THREE.Vector3();
+function updateNameplates(){
+  Net.remotes.forEach(r => {
+    const el = r.plate;
+    if(!r.alive){ el.style.display = 'none'; return; }
+    const d = Math.hypot(r.snake.pos.x - player.pos.x, r.snake.pos.z - player.pos.z);
+    _pv.set(r.snake.pos.x, 1.25, r.snake.pos.z).project(camera);
+    if(_pv.z > 1 || d > 48){ el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.style.left = ((_pv.x*0.5 + 0.5)*innerWidth) + 'px';
+    el.style.top  = ((-_pv.y*0.5 + 0.5)*innerHeight) + 'px';
+    el.style.opacity = clamp(1.3 - d/48, 0.3, 1);
+    el.firstChild.textContent = r.name;
+    el.lastChild.textContent = Math.round(r.snake.len) + ' br · ' + r.score;
+  });
+}
+
+/* --- pusula hedefi (iki modda da çalışır) --- */
+function nearestTarget(){
+  let best = null, bd = 1e9;
+  for(const pk of pickups){
+    if(pk.type !== 'food' && pk.type !== 'gold') continue;
+    const d = Math.hypot(pk.x - player.pos.x, pk.z - player.pos.z);
+    if(d < bd){ bd = d; best = pk; }
+  }
+  return best;
+}
+
+/* --- sohbet --- */
+let chatOpen = false;
+function openChat(){
+  if(mode !== 'net') return;
+  chatOpen = true;
+  const el = $('chatInput');
+  el.classList.remove('hidden'); el.value = ''; el.focus();
+  if(document.exitPointerLock) document.exitPointerLock();
+}
+function closeChat(sendIt){
+  const el = $('chatInput');
+  if(sendIt && el.value.trim()) netSend({ t:'chat', text: el.value.trim() });
+  el.value = ''; el.classList.add('hidden'); el.blur();
+  chatOpen = false;
+}
+$('chatInput').addEventListener('keydown', e => {
+  e.stopPropagation();
+  if(e.key === 'Enter') closeChat(true);
+  else if(e.key === 'Escape') closeChat(false);
+});
+
+/* --- lobi --- */
+(function initLobby(){
+  let saved = {};
+  try{ saved = JSON.parse(localStorage.getItem('snake_fps_net') || '{}'); }catch(e){}
+  $('netName').value = saved.name || '';
+  $('netHost').value = saved.host || defaultHost();
+  $('netBtn').addEventListener('click', ()=>{
+    $('modePick').classList.add('hidden');
+    $('netPanel').classList.remove('hidden');
+    if(!$('netHost').value) $('netHost').value = defaultHost();
+    netStatus(defaultHost()
+      ? 'Bu sayfa zaten sunucudan geliyor — Bağlan yeterli.'
+      : 'Sunucuyu çalıştıran kişi: node server.js');
+    $('netName').focus();
+  });
+  $('netBack').addEventListener('click', ()=>{
+    $('netPanel').classList.add('hidden');
+    $('modePick').classList.remove('hidden');
+  });
+  $('netConnect').addEventListener('click', netConnect);
+  ['netName','netHost'].forEach(id => $(id).addEventListener('keydown', e => {
+    e.stopPropagation();
+    if(e.key === 'Enter') netConnect();
+  }));
+})();
+
 /* =====================================================================
    13 · Boyut & başlangıç
    ===================================================================== */
@@ -1577,6 +2106,14 @@ requestAnimationFrame(frame);
 window.__snake = {
   player, start:startGame,
   get rival(){ return rival; }, get food(){ return food; }, get pickups(){ return pickups; },
+  get mode(){ return mode; }, get net(){ return Net; }, connect:netConnect,
+  setSteer:v=>{ steerKey = Math.max(-1, Math.min(1, v)); },
+  setBoost:b=>{ boostHeld = !!b; },
+  netState:()=>({ mode, id:Net.id, ping:Net.ping, dead, score,
+                  players: Net.me ? 1 + Net.remotes.size : 0,
+                  others: [...Net.remotes.values()].map(r=>({ name:r.name, score:r.score, alive:r.alive,
+                            kills:r.kills, deaths:r.deaths })),
+                  me: Net.me, pickups: pickups.length }),
   state:()=>({ score, level, dead, running, len:+player.len.toFixed(2), eaten,
                arena:+arena.toFixed(1), portals:portalsOn, pillars:pillars.length,
                rival: rival ? (rival.alive?'canlı':'ölü') : 'yok',

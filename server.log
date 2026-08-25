@@ -1,0 +1,45 @@
+
+  [1m[32mSNAKE FPS — LAN sunucusu çalışıyor[0m
+
+  [1mArkadaşlarına bu adresi ver:[0m
+     [36m[1mhttp://10.3.8.140:8080[0m[90m   (en0)[0m
+
+  [90mDiğer arayüzler (çoğu sanal — çalışmazsa dene):[0m
+     [90mhttp://192.168.142.1:8080   (bridge100, sanal adaptör)[0m
+     [90mhttp://192.168.167.1:8080   (bridge101, sanal adaptör)[0m
+
+  Kendi tarayıcın : [36mhttp://localhost:8080[0m
+  [33mDikkat: sunucu tüm ağa açık — adresi bilen herkes girebilir.[0m[90m Sadece kendi bilgisayarın için: HOST=127.0.0.1 node server.js[0m
+  [90mNot: macOS ilk çalıştırmada "gelen bağlantılara izin ver" diye sorabilir → İzin Ver.[0m
+  [90mHerkes aynı Wi-Fi/ağda olmalı. Durdurmak için Ctrl+C.[0m
+
+  + musti katıldı  (10.2.119.98)  · toplam 1
+  + SuYılanı35 katıldı  (10.2.98.134)  · toplam 2
+  + yılanbağırtan katıldı  (10.3.0.147)  · toplam 3
+  + AnacondaZıplat katıldı  (10.3.2.155)  · toplam 4
+  + nuhatbaydağ katıldı  (10.3.10.168)  · toplam 5
+  - AnacondaZıplat ayrıldı  (10.3.2.155)  · toplam 4
+  + AnacondaZıplat katıldı  (10.3.2.155)  · toplam 5
+  - AnacondaZıplat ayrıldı  (10.3.2.155)  · toplam 4
+  + AnacondaZıplat katıldı  (10.3.2.155)  · toplam 5
+  - AnacondaZıplat ayrıldı  (10.3.2.155)  · toplam 4
+  + AnacondaZıplat katıldı  (10.3.2.155)  · toplam 5
+  - musti ayrıldı  (10.2.119.98)  · toplam 4
+  + musti katıldı  (10.2.119.98)  · toplam 5
+  + SonBÜKÜCÜ katıldı  (192.168.95.141)  · toplam 6
+  - SuYılanı35 ayrıldı  (10.2.98.134)  · toplam 5
+  - musti ayrıldı  (10.2.119.98)  · toplam 4
+  - AnacondaZıplat ayrıldı  (10.3.2.155)  · toplam 3
+  - SonBÜKÜCÜ ayrıldı  (192.168.95.141)  · toplam 2
+  + kadoryz katıldı  (192.168.95.108)  · toplam 3
+  - yılanbağırtan ayrıldı  (10.3.0.147)  · toplam 2
+  - kadoryz ayrıldı  (192.168.95.108)  · toplam 1
+  + musti katıldı  (10.2.119.98)  · toplam 2
+  - musti ayrıldı  (10.2.119.98)  · toplam 1
+  + musti katıldı  (10.2.119.98)  · toplam 2
+  + SuYılanı35 katıldı  (10.2.98.134)  · toplam 3
+  - musti ayrıldı  (10.2.119.98)  · toplam 2
+  - SuYılanı35 ayrıldı  (10.2.98.134)  · toplam 1
+  + musti katıldı  (10.2.119.98)  · toplam 2
+  - nuhatbaydağ ayrıldı  (10.3.10.168)  · toplam 1
+  - musti ayrıldı  (10.2.119.98)  · toplam 0
